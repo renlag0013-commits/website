@@ -1,0 +1,1630 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="dns-prefetch" href="//rbx.tg">
+  <link rel="preconnect" href="https://rbx.tg" crossorigin>
+  <meta name="theme-color" content="#000000">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <meta name="description" content="A condo game server browser and recently added experiences.">
+  <meta property="og:title" content="rb.gy's">
+  <meta property="og:description" content="A game server browser and recently added condos
+.">
+  <meta property="og:type" content="website">
+  <title>RB.GY CONDOS</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #000000;
+      --surface-1: #0b0c10;
+      --surface-2: #12141c;
+      --surface-3: #181b26;
+      --border: #1e2130;
+      --border-hover: #333952;
+      --text: #f4f5f8;
+      --text-secondary: #a5acc0;
+      --muted: #767d94;
+      --accent-violet: #7c3aed;
+      --accent-blue: #3b82f6;
+      --accent-soft: rgba(124, 58, 237, 0.14);
+      --accent-grad: linear-gradient(135deg, #7c3aed 0%, #3b82f6 100%);
+      --accent-grad-hover: linear-gradient(135deg, #8b5cf6 0%, #60a5fa 100%);
+      --good: #10b981;
+      --busy: #f59e0b;
+      --full: #ef4444;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    button, input, select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+      touch-action: manipulation;
+    }
+
+    button:focus-visible, a:focus-visible {
+      outline: 2px solid var(--accent-blue);
+      outline-offset: 2px;
+    }
+
+    h1, h2, h3, p {
+      margin-top: 0;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Sticky Top Navigation — solid AMOLED surface for 60fps mobile scroll */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      width: min(1320px, calc(100% - 40px));
+      height: 64px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      display: inline-flex;
+      flex: 0 0 auto;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-size: 17px;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      color: #ffffff;
+      background: var(--accent-grad);
+      flex-shrink: 0;
+    }
+
+    .brand-mark svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .main-nav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .main-nav a {
+      position: relative;
+      padding: 6px 2px;
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: color 150ms var(--ease);
+    }
+
+    .main-nav a:hover,
+    .main-nav a.active {
+      color: var(--text);
+    }
+
+    .main-nav a.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -2px;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--accent-grad);
+    }
+
+    .menu-toggle {
+      display: none;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-1);
+      color: var(--text);
+      transition: background-color 150ms var(--ease), border-color 150ms var(--ease);
+    }
+
+    .menu-toggle:hover {
+      background: var(--surface-2);
+      border-color: var(--border-hover);
+    }
+
+    .menu-toggle svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .mobile-nav {
+      display: none;
+      width: min(100% - 24px, 600px);
+      margin: 0 auto 12px;
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface-1);
+    }
+
+    .mobile-nav.open {
+      display: block;
+    }
+
+    .mobile-nav a {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 9px;
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 600;
+      transition: background-color 140ms var(--ease), color 140ms var(--ease);
+    }
+
+    .mobile-nav a:hover {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    /* Page Layout */
+    .page-wrap {
+      width: min(1320px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 28px 0 56px;
+    }
+
+    .section {
+      margin-top: 44px;
+      scroll-margin-top: 84px;
+    }
+
+    .section:first-of-type {
+      margin-top: 0;
+    }
+
+    .deferred-section {
+      content-visibility: auto;
+      contain-intrinsic-size: 1px 420px;
+    }
+
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .heading-copy {
+      min-width: 0;
+    }
+
+    .eyebrow {
+      margin-bottom: 6px;
+      color: #9b8afb;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: clamp(24px, 2.8vw, 34px);
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      font-weight: 700;
+      text-wrap: balance;
+    }
+
+    .section-subtitle {
+      max-width: 52ch;
+      margin: 8px 0 0;
+      color: var(--text-secondary);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    /* Server Controls Bar */
+    .server-head {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px 16px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      background: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    .server-head-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      margin-right: auto;
+      min-width: 0;
+    }
+
+    .server-head h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+
+    .server-meta {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      color: var(--text-secondary);
+      font-size: 13px;
+    }
+
+    .meta-sep {
+      color: var(--muted);
+      user-select: none;
+    }
+
+    .refresh-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 38px;
+      padding: 0 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background-color 150ms var(--ease), border-color 150ms var(--ease), transform 120ms var(--ease);
+    }
+
+    .refresh-btn:hover {
+      background: var(--surface-3);
+      border-color: var(--border-hover);
+    }
+
+    .refresh-btn:active {
+      transform: scale(0.97);
+    }
+
+    .refresh-btn svg {
+      width: 14px;
+      height: 14px;
+      color: #a5b4fc;
+    }
+
+    .refresh-btn.spinning svg {
+      animation: spin 600ms linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Server Grid */
+    .server-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .server-card {
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      background: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      contain: layout style paint;
+      transition: border-color 160ms var(--ease), transform 160ms var(--ease);
+    }
+
+    .server-card:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-2px);
+    }
+
+    .server-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .server-top strong {
+      font-size: 13px;
+      font-weight: 650;
+      color: var(--text);
+    }
+
+    .server-status-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .server-status {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .server-status.good { background: var(--good); }
+    .server-status.busy { background: var(--busy); }
+    .server-status.full { background: var(--full); }
+
+    .avatar-row {
+      display: flex;
+      align-items: center;
+      margin-bottom: 14px;
+      min-height: 24px;
+    }
+
+    .avatar {
+      width: 22px;
+      height: 22px;
+      border: 2px solid var(--surface-1);
+      border-radius: 50%;
+      margin-right: -6px;
+    }
+
+    .avatar-extra {
+      color: var(--muted);
+      font-size: 11px;
+      margin-left: 12px;
+      font-weight: 600;
+    }
+
+    .server-count {
+      margin-bottom: 8px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .server-count b {
+      color: var(--text);
+      font-weight: 650;
+    }
+
+    .progress {
+      height: 5px;
+      margin-bottom: 16px;
+      overflow: hidden;
+      background: var(--surface-3);
+      border-radius: 99px;
+    }
+
+    .progress span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+    }
+
+    /* Primary CTA Button */
+    .primary-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 0 18px;
+      border: 0;
+      border-radius: var(--radius-sm);
+      color: #ffffff;
+      background: var(--accent-grad);
+      font-size: 13px;
+      font-weight: 650;
+      white-space: nowrap;
+      transition: transform 140ms var(--ease), opacity 140ms var(--ease), filter 140ms var(--ease);
+    }
+
+    .primary-btn:hover:not(:disabled) {
+      background: var(--accent-grad-hover);
+      transform: translateY(-1px);
+    }
+
+    .primary-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .primary-btn svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    .server-join {
+      width: 100%;
+      min-height: 40px;
+      margin-top: auto;
+    }
+
+    .server-join:disabled {
+      cursor: not-allowed;
+      color: var(--muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .server-id {
+      margin: 10px 0 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      letter-spacing: 0.02em;
+    }
+
+    /* Recent Experiences Section */
+    .uploads-head {
+      align-items: flex-end;
+    }
+
+    .scroll-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .scroll-controls button {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-1);
+      color: var(--text-secondary);
+      transition: background-color 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease);
+    }
+
+    .scroll-controls button:hover {
+      background: var(--surface-2);
+      border-color: var(--border-hover);
+      color: var(--text);
+    }
+
+    .scroll-controls button:active {
+      transform: scale(0.96);
+    }
+
+    .scroll-controls svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .upload-rail {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: calc((100% - 42px) / 4);
+      gap: 14px;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      padding: 2px 2px 12px;
+      scrollbar-color: var(--border-hover) transparent;
+      scrollbar-width: thin;
+    }
+
+    .game-card {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      scroll-snap-align: start;
+      background: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      contain: layout style paint;
+      transition: transform 160ms var(--ease), border-color 160ms var(--ease);
+    }
+
+    .game-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-hover);
+    }
+
+    .game-art {
+      position: relative;
+      height: 156px;
+      overflow: hidden;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .game-art svg.art-scene {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .art-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0.72) 100%);
+      pointer-events: none;
+    }
+
+    .art-label {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      color: #ffffff;
+      background: rgba(124, 58, 237, 0.9);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .art-mini {
+      position: absolute;
+      left: 12px;
+      bottom: 10px;
+      color: rgba(244, 245, 248, 0.9);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .game-card-body {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      padding: 16px;
+    }
+
+    .game-card-title {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .game-card-title h3 {
+      margin: 0;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+      line-height: 1.35;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .game-meta-line {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 0 0 12px;
+      color: var(--text-secondary);
+      font-size: 12px;
+    }
+
+    .upload-stats {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .upload-stats b {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .upload-card .primary-btn {
+      width: 100%;
+      min-height: 40px;
+      margin-top: auto;
+    }
+
+    /* Footer */
+    .site-footer {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .site-footer strong {
+      color: var(--text-secondary);
+      font-weight: 650;
+    }
+
+    /* Embedded Browser View */
+    .browser-view {
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: var(--bg);
+      padding: 12px;
+    }
+
+    .browser-frame {
+      width: min(1440px, 100%);
+      height: calc(100vh - 24px);
+      height: calc(100dvh - 24px);
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--surface-1);
+    }
+
+    .browser-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 58px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-1);
+    }
+
+    .browser-tools {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex: 0 0 auto;
+    }
+
+    .browser-icon-btn {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-secondary);
+      transition: background-color 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease);
+    }
+
+    .browser-icon-btn:hover:not(:disabled) {
+      border-color: var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .browser-icon-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .browser-icon-btn svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .address-wrap {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 38px;
+      padding: 0 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--bg);
+    }
+
+    .address-wrap svg {
+      flex: 0 0 auto;
+      width: 14px;
+      height: 14px;
+      color: #8b5cf6;
+    }
+
+    .address-text {
+      width: 100%;
+      min-width: 0;
+      overflow: hidden;
+      color: var(--text-secondary);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .browser-close {
+      color: #f87171;
+    }
+
+    .browser-close:hover:not(:disabled) {
+      color: #fca5a5;
+    }
+
+    .browser-content-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .browser-content-head b {
+      color: var(--text);
+      font-weight: 650;
+    }
+
+    .iframe-stage {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      background: var(--bg);
+    }
+
+    .iframe-stage iframe {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: var(--bg);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1120px) {
+      .server-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .upload-rail {
+        grid-auto-columns: calc((100% - 28px) / 3);
+      }
+    }
+
+    @media (max-width: 760px) {
+      .header-inner {
+        width: calc(100% - 28px);
+        height: 56px;
+      }
+      .main-nav {
+        display: none;
+      }
+      .menu-toggle {
+        display: grid;
+      }
+      .page-wrap {
+        width: calc(100% - 28px);
+        padding: 24px 0 48px;
+      }
+      .section {
+        margin-top: 40px;
+        scroll-margin-top: 72px;
+      }
+      .section-heading {
+        margin-bottom: 16px;
+      }
+      .server-head {
+        padding: 12px 14px;
+      }
+      .upload-rail {
+        grid-auto-columns: minmax(250px, 74%);
+      }
+      .browser-view {
+        padding: 0;
+      }
+      .browser-frame {
+        height: 100vh;
+        height: 100dvh;
+        border: 0;
+        border-radius: 0;
+      }
+      .browser-toolbar {
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 8px 10px;
+      }
+      .browser-icon-btn {
+        width: 40px;
+        height: 40px;
+      }
+      .browser-close {
+        margin-left: auto;
+      }
+      .address-wrap {
+        order: 3;
+        flex-basis: 100%;
+        height: 36px;
+      }
+      .address-text {
+        font-size: 11px;
+      }
+      .browser-content-head {
+        padding: 8px 12px;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .server-grid {
+        grid-template-columns: 1fr;
+      }
+      .server-card {
+        padding: 16px;
+      }
+      .server-join,
+      .upload-card .primary-btn,
+      .refresh-btn {
+        min-height: 44px;
+      }
+      .scroll-controls {
+        display: none;
+      }
+      .upload-rail {
+        grid-auto-columns: 82%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  
+    /* ===== Visual upgrade: ambient glow, motion, modal ===== */
+    body{background:transparent;position:relative}
+    body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:radial-gradient(40% 35% at 20% 15%,rgba(124,58,237,.22),transparent 70%),radial-gradient(35% 30% at 85% 25%,rgba(59,130,246,.18),transparent 70%),radial-gradient(40% 35% at 55% 95%,rgba(168,85,247,.14),transparent 70%);animation:drift 22s ease-in-out infinite alternate}
+    @keyframes drift{to{transform:translate3d(3%,2%,0) scale(1.08)}}
+    @keyframes rise{from{opacity:0;transform:translateY(22px) scale(.97)}}
+    @keyframes grow{from{transform:scaleX(0)}}
+    @keyframes shift{50%{background-position:100% 50%}}
+    @keyframes ping{0%{box-shadow:0 0 0 0 rgba(16,185,129,.65)}100%{box-shadow:0 0 0 9px rgba(16,185,129,0)}}
+    @keyframes pop{from{opacity:0;transform:translateX(-28px) scale(.9)}}
+    @keyframes glow{0%{box-shadow:0 0 0 2px rgba(124,58,237,.9),0 0 38px rgba(124,58,237,.6)}100%{box-shadow:0 0 0 0 transparent}}
+    .brand-mark{background-size:200% 200%;animation:shift 6s ease infinite}
+    .section-title{background:linear-gradient(90deg,#fff,#c4b5fd 60%,#93c5fd);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .server-card,.game-card{animation:rise .7s var(--ease) backwards;animation-delay:calc(var(--i,0)*70ms);transition:transform .4s var(--ease),border-color .3s,box-shadow .4s}
+    .progress span{display:block;transform-origin:left;animation:grow 1s var(--ease) backwards;animation-delay:calc(var(--i,0)*70ms + 250ms)}
+    .art-scene{transition:transform .9s var(--ease)}
+    @media (hover:hover){.server-card:hover,.game-card:hover{transform:translateY(-6px);border-color:rgba(124,58,237,.6);box-shadow:0 20px 44px -20px rgba(124,58,237,.65)}.game-card:hover .art-scene{transform:scale(1.1)}}
+    .primary-btn{position:relative;overflow:hidden;transition:transform .25s var(--ease),box-shadow .35s var(--ease),filter .25s}
+    .primary-btn::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.25) 50%,transparent 70%);transform:translateX(-120%)}
+    .primary-btn:not(:disabled):hover{transform:translateY(-1px);box-shadow:0 10px 30px -10px rgba(124,58,237,.8)}
+    .primary-btn:not(:disabled):hover::after{transform:translateX(120%);transition:transform .8s var(--ease)}
+    .primary-btn:not(:disabled):active{transform:scale(.97)}
+    .live-dot{display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:var(--good);animation:ping 1.6s ease-out infinite}
+    .upload-card.fresh{animation:pop .8s var(--ease) backwards,glow 2.4s ease-out}
+    .modal{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.74);opacity:0;visibility:hidden;transition:opacity .3s var(--ease),visibility .3s}
+    .modal.open{opacity:1;visibility:visible}
+    .modal-card{position:relative;width:min(100%,460px);max-height:calc(100dvh - 40px);overflow:auto;padding:28px 22px 22px;border:1px solid var(--border-hover);border-radius:22px;background:linear-gradient(180deg,var(--surface-3),var(--surface-1));box-shadow:0 30px 80px -20px rgba(124,58,237,.5);transform:translateY(30px) scale(.94);transition:transform .45s var(--ease)}
+    .modal.open .modal-card{transform:none}
+    .modal-x{position:absolute;top:12px;right:12px;width:36px;height:36px;border:0;border-radius:50%;background:var(--surface-2);color:var(--text-secondary);font-size:20px;line-height:1;transition:background .2s,transform .3s var(--ease)}
+    .modal-x:hover{background:var(--border-hover);transform:rotate(90deg)}
+    .modal-badge{display:inline-block;padding:4px 12px;border-radius:99px;background:var(--accent-soft);color:#c4b5fd;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+    .modal-card h2{margin:12px 0 6px;font-size:22px;letter-spacing:-.02em}
+    .modal-lead{margin-bottom:18px;color:var(--text-secondary)}
+    .steps{margin:0 0 20px;padding:0;list-style:none;display:grid;gap:10px}
+    .steps li{display:flex;gap:14px;align-items:flex-start;padding:14px;border:1px solid var(--border);border-radius:14px;background:var(--surface-2);opacity:0;transform:translateY(12px);transition:opacity .5s var(--ease),transform .5s var(--ease)}
+    .modal.open .steps li{opacity:1;transform:none}
+    .modal.open .steps li:nth-child(1){transition-delay:.12s}.modal.open .steps li:nth-child(2){transition-delay:.22s}.modal.open .steps li:nth-child(3){transition-delay:.32s}.modal.open .steps li:nth-child(4){transition-delay:.42s}
+    .step-n{flex:0 0 28px;height:28px;display:grid;place-items:center;border-radius:50%;background:var(--accent-grad);font-size:13px;font-weight:800}
+    .steps b{display:block}.steps p{margin:2px 0 0;color:var(--text-secondary);font-size:14px}
+    .modal-go{width:100%;min-height:48px;font-weight:700}
+    .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:90;max-width:calc(100% - 32px);padding:11px 18px;border:1px solid var(--border-hover);border-radius:99px;background:var(--surface-2);font-size:14px;font-weight:600;box-shadow:0 12px 40px rgba(0,0,0,.6);opacity:0;transform:translate(-50%,24px);transition:opacity .4s var(--ease),transform .5s var(--ease);pointer-events:none}
+    .toast.show{opacity:1;transform:translate(-50%,0)}
+    .checkbox-wrap{display:flex;align-items:center;gap:8px;margin-bottom:20px;color:var(--text-secondary);font-size:13px;cursor:pointer;user-select:none}
+    .checkbox-wrap input{width:16px;height:16px;accent-color:var(--accent-violet);cursor:pointer;margin:0}
+    @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+  </style>
+</head>
+<body>
+  <header class="app-header" id="appHeader">
+    <div class="header-inner">
+      <a class="brand" href="#home" aria-label="All 100% safe for main accounts, reviewed by over 50+ communities.">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M5 5.5 18.5 3l2.5 13.5L7.5 19 5 5.5Z" fill="currentColor"/>
+            <path d="m10 9 5-.9.9 4.8-5 .9L10 9Z" fill="#0B0C10"/>
+          </svg>
+        </span>
+        <span>RB.GY CONDOS</span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a class="active" href="#home">Home</a>
+        <a href="#uploads">Recent</a>
+      </nav>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 7h16M4 12h16M4 17h16"/>
+        </svg>
+      </button>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
+      <a href="#home">Home</a>
+      <a href="#uploads">Recent</a>
+    </nav>
+  </header>
+
+  <main class="page-wrap" id="homeView">
+    <span id="home" aria-hidden="true"></span>
+    <section class="section" id="servers">
+      <div class="section-heading">
+        <div class="heading-copy">
+          <div class="eyebrow">Find a place to play</div>
+          <h1 class="section-title">Condo Server Browser</h1>
+          <p class="section-subtitle">Browse available condo listings and choose where to go.</p>
+        </div>
+      </div>
+
+      <div class="server-head">
+        <div class="server-head-left">
+          <h2>Available Servers</h2>
+          <span class="meta-sep" aria-hidden="true">&middot;</span>
+          <div class="server-meta tabular">
+            <span id="serverAverage">Avg. &mdash; players</span>
+            <span class="meta-sep" aria-hidden="true">&middot;</span>
+            <span id="serverTotal">8 servers</span>
+          </div>
+        </div>
+        <button class="refresh-btn" id="refreshServers" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M20 7v5h-5M4 17v-5h5"/>
+            <path d="M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"/>
+          </svg>
+          Refresh
+        </button>
+      </div>
+
+      <div class="server-grid" id="serverGrid" aria-live="polite"></div>
+    </section>
+
+    <section class="section deferred-section" id="uploads">
+      <div class="section-heading uploads-head">
+        <div class="heading-copy">
+          <div class="eyebrow"><span class="live-dot"></span>Live &middot; Recently added</div>
+          <h2 class="section-title">Recent</h2>
+          <p class="section-subtitle">A new condo is uploaded every 35&ndash;45 seconds.</p>
+        </div>
+        <div class="scroll-controls" aria-label="Scroll recent experiences">
+          <button id="uploadsLeft" type="button" aria-label="Scroll left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <button id="uploadsRight" type="button" aria-label="Scroll right">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="upload-rail" id="uploadRail" aria-label="Recent experiences"></div>
+    </section>
+
+    <footer class="site-footer">
+      <span><strong>100% safe for main accounts.</strong></span>
+    </footer>
+  </main>
+
+  <main class="browser-view hidden" id="browserView" aria-label="Embedded browser viewer">
+    <div class="browser-frame">
+      <div class="browser-toolbar">
+        <div class="browser-tools">
+          <button class="browser-icon-btn" id="browserBack" type="button" aria-label="Back to home" title="Back">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <button class="browser-icon-btn" id="browserForward" type="button" aria-label="Forward" title="Forward" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+          <button class="browser-icon-btn" id="browserRefresh" type="button" aria-label="Refresh embedded page" title="Refresh">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 7v5h-5M4 17v-5h5"/>
+              <path d="M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"/>
+            </svg>
+          </button>
+        </div>
+        <div class="address-wrap" aria-label="Current website address">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="5" y="10" width="14" height="11" rx="2"/>
+            <path d="M8 10V7a4 4 0 1 1 8 0v3"/>
+          </svg>
+          <span class="address-text" id="displayAddress">Select a game to continue</span>
+        </div>
+        <button class="browser-icon-btn browser-close" id="browserClose" type="button" aria-label="Close embedded browser" title="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div class="browser-content-head">
+        <span><b id="viewingGameName">Untitled Game</b></span>
+      </div>
+      <div class="iframe-stage">
+        <iframe
+          id="destinationFrame"
+          title="Embedded website"
+          src="about:blank"
+          loading="eager"
+          referrerpolicy="strict-origin-when-cross-origin"
+          sandbox="allow-scripts allow-forms allow-same-origin"
+          allow="fullscreen; autoplay"
+        ></iframe>
+      </div>
+    </div>
+  </main>
+
+  <div class="modal" id="tutorialModal" role="dialog" aria-modal="true" aria-labelledby="tutorialTitle">
+    <div class="modal-card">
+      <button class="modal-x" id="tutorialClose" type="button" aria-label="Close">&times;</button>
+      <span class="modal-badge">How to join</span>
+      <h2 id="tutorialTitle">Read this before you join</h2>
+      <p class="modal-lead">Before joining <b id="tutorialGame">this game</b>, please read the instructions below to avoid any problems.</p>
+      <ol class="steps">
+        <li><span class="step-n">1</span><div><b>Seeing &ldquo;No Access&rdquo;?</b><p>Try a different server.</p></div></li>
+        <li><span class="step-n">2</span><div><b>Still can&rsquo;t join?</b><p>Use a different account.</p></div></li>
+        <li><span class="step-n">3</span><div><b>Neither of those worked?</b><p>Try using a VPN.</p></div></li>
+      </ol>
+      <button class="primary-btn modal-go" id="tutorialContinue" type="button">I understand, continue</button>
+    </div>
+  </div>
+
+  <div class="modal" id="howToModal" role="dialog" aria-modal="true" aria-labelledby="howToTitle">
+    <div class="modal-card">
+      <button class="modal-x" id="howToClose" type="button" aria-label="Close">&times;</button>
+      <span class="modal-badge">Instructions</span>
+      <h2 id="howToTitle">How to Join the Game?</h2>
+      <ol class="steps">
+        <li><span class="step-n">1</span><div><b>Click Login</b></div></li>
+        <li><span class="step-n">2</span><div><b>Click Play</b></div></li>
+        <li><span class="step-n">3</span><div><b>Wait 15-30 Seconds</b></div></li>
+        <li><span class="step-n">4</span><div><b>Get Teleported to the Main Game</b></div></li>
+      </ol>
+      <label class="checkbox-wrap">
+        <input type="checkbox" id="neverShowAgain">
+        Never show this again
+      </label>
+      <button class="primary-btn modal-go" id="howToContinue" type="button">Continue to Game</button>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      // Destinations opened inside the embedded viewer.
+      const EXTERNAL_IFRAME_URLS = [
+        "https://rbx.tg/rN15X-4Z",
+        "https://rbx.tg/DT4ohaB-",
+        "https://rbx.tg/g6jG-Yk8",
+        "https://rbx.tg/r-OvQCsR",
+        "https://rbx.tg/KD7n-Ywg",
+        "https://rbx.tg/g-xO5NQV"
+      ];
+
+      const ROBLOX_GAME_IDS = [
+        "920587237",
+        "142823291",
+        "2753915549",
+        "2788229376",
+        "155615604",
+        "3260590327",
+        "1962086868",
+        "5309387919",
+        "6511776208",
+        "7427982663"
+      ];
+
+      const SERVER_CAPACITY = 50;
+      const AVATAR_PALETTE = [
+        ["#7c3aed", "#3b82f6"],
+        ["#6366f1", "#06b6d4"],
+        ["#8b5cf6", "#ec4899"],
+        ["#3b82f6", "#10b981"],
+        ["#a855f7", "#6366f1"],
+        ["#2563eb", "#7c3aed"]
+      ];
+
+      const ART_THEMES = {
+        forest: { sky1: "#12182b", sky2: "#1d3540", orb: "#60a5fa", hill1: "#18333b", hill2: "#10232b", water: "#0f4c5c" },
+        city:   { sky1: "#121426", sky2: "#262b47", orb: "#818cf8", hill1: "#1f243d", hill2: "#15192b", water: "#1d3557" },
+        farm:   { sky1: "#111c24", sky2: "#1f3a37", orb: "#a78bfa", hill1: "#1c382e", hill2: "#122620", water: "#1e4b4f" },
+        neon:   { sky1: "#140f26", sky2: "#2a1b4e", orb: "#c084fc", hill1: "#251a4a", hill2: "#161030", water: "#3b2266" },
+        coast:  { sky1: "#0f172a", sky2: "#1b3654", orb: "#38bdf8", hill1: "#16304c", hill2: "#0e2238", water: "#0c4a6e" },
+        space:  { sky1: "#090916", sky2: "#1e1b4b", orb: "#a855f7", hill1: "#231d4f", hill2: "#141133", water: "#1e1b4b" },
+        castle: { sky1: "#121521", sky2: "#252940", orb: "#6366f1", hill1: "#22263b", hill2: "#171a2b", water: "#1e293b" }
+      };
+
+      const baseGames = [
+        { id: "forest-frontier", title: "Untitled Game", category: "Adventure", art: "forest", visits: 18400, likes: 920, likeRate: 94, createdAt: "2026-11-27", featured: true, description: "Explore a peaceful world of hidden paths, scenic views, and new discoveries." },
+        { id: "new-place", title: "new place", category: "Roleplay", art: "city", visits: 5900, likes: 93, likeRate: 96, createdAt: "2026-11-27", featured: false, description: "Build a story, meet new characters, and make this place your own." },
+        { id: "untitled-experience", title: "Untitled Experience", category: "Roleplay", art: "city", visits: 3700, likes: 60, likeRate: 91, createdAt: "2026-11-26", featured: false, description: "A little neighborhood with room for your next roleplay story." },
+        { id: "untitled-game-5", title: "untitled game (5)", category: "Adventure", art: "forest", visits: 1700, likes: 1, likeRate: 81, createdAt: "2026-11-26", featured: true, description: "Travel through hills, rivers, and forgotten places." },
+        { id: "my-place", title: "My Place", category: "Simulator", art: "farm", visits: 2100, likes: 82, likeRate: 89, createdAt: "2026-11-25", featured: false, description: "Grow your own little corner of the world." },
+        { id: "my-game", title: "My Game", category: "Obby", art: "neon", visits: 8300, likes: 541, likeRate: 97, createdAt: "2026-11-24", featured: true, description: "Test your timing in a bright obstacle course." },
+        { id: "untitled-place", title: "Untitled Place", category: "Racing", art: "coast", visits: 12400, likes: 880, likeRate: 95, createdAt: "2026-11-23", featured: false, description: "Take the scenic route and race to the finish." },
+        { id: "pet-parade", title: "Pet Parade", category: "Roleplay", art: "farm", visits: 26800, likes: 1900, likeRate: 98, createdAt: "2026-11-22", featured: true, description: "A cheerful place to care for pets and explore together." },
+        { id: "skyline-rush", title: "Skyline Rush", category: "Racing", art: "city", visits: 15400, likes: 760, likeRate: 93, createdAt: "2026-11-21", featured: true, description: "Race through a colorful city skyline." },
+        { id: "deep-blue", title: "Deep Blue", category: "Survival", art: "coast", visits: 11200, likes: 650, likeRate: 90, createdAt: "2026-11-20", featured: false, description: "Explore the coastline and see what the tide brings in." },
+        { id: "block-quest", title: "Block Quest", category: "Adventure", art: "castle", visits: 9400, likes: 420, likeRate: 92, createdAt: "2026-11-19", featured: true, description: "A blocky adventure through a mysterious old kingdom." },
+        { id: "space-tycoon", title: "Space Tycoon", category: "Simulator", art: "space", visits: 22100, likes: 1340, likeRate: 96, createdAt: "2026-11-18", featured: false, description: "Start small and build a base among the stars." },
+        { id: "green-valley", title: "Green Valley", category: "Roleplay", art: "forest", visits: 7100, likes: 380, likeRate: 88, createdAt: "2026-11-17", featured: false, description: "Settle into a quiet valley and create your own story." },
+        { id: "tower-trials", title: "Tower Trials", category: "Obby", art: "neon", visits: 19600, likes: 1110, likeRate: 95, createdAt: "2026-11-16", featured: false, description: "Climb, jump, and make it to the top." }
+      ];
+
+      const NEW_IDS = new Set(["new-place", "untitled-experience", "untitled-game-5", "my-place", "my-game", "untitled-place"]);
+
+      const games = baseGames.map((game) => ({
+        ...game,
+        players: randomInt(11, 50),
+        isNew: NEW_IDS.has(game.id),
+        robloxId: ROBLOX_GAME_IDS[randomInt(0, ROBLOX_GAME_IDS.length - 1)]
+      }));
+
+      const gameMap = new Map(games.map((g) => [g.id, g]));
+
+      // Cache static DOM elements once to eliminate repeated queries.
+      const els = {
+        appHeader: document.getElementById("appHeader"),
+        homeView: document.getElementById("homeView"),
+        browserView: document.getElementById("browserView"),
+        serverAverage: document.getElementById("serverAverage"),
+        serverTotal: document.getElementById("serverTotal"),
+        serverGrid: document.getElementById("serverGrid"),
+        uploadRail: document.getElementById("uploadRail"),
+        refreshServers: document.getElementById("refreshServers"),
+        uploadsLeft: document.getElementById("uploadsLeft"),
+        uploadsRight: document.getElementById("uploadsRight"),
+        browserBack: document.getElementById("browserBack"),
+        browserForward: document.getElementById("browserForward"),
+        browserRefresh: document.getElementById("browserRefresh"),
+        browserClose: document.getElementById("browserClose"),
+        displayAddress: document.getElementById("displayAddress"),
+        viewingGameName: document.getElementById("viewingGameName"),
+        destinationFrame: document.getElementById("destinationFrame"),
+        menuToggle: document.getElementById("menuToggle"),
+        mobileNav: document.getElementById("mobileNav"),
+        tutorialModal: document.getElementById("tutorialModal"),
+        tutorialGame: document.getElementById("tutorialGame"),
+        tutorialContinue: document.getElementById("tutorialContinue"),
+        tutorialClose: document.getElementById("tutorialClose"),
+        howToModal: document.getElementById("howToModal"),
+        howToContinue: document.getElementById("howToContinue"),
+        howToClose: document.getElementById("howToClose"),
+        neverShowAgain: document.getElementById("neverShowAgain"),
+        toast: document.getElementById("toast")
+      };
+
+      const numberFormat = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
+      const PLAY_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5c0-1.2 1.3-1.9 2.3-1.3l9 5.5c1 .6 1 2 0 2.6l-9 5.5C9.3 18.4 8 17.7 8 16.5v-11Z"/></svg>';
+
+      let servers = [];
+      let currentGame = null;
+      let currentExternalUrl = null;
+      let lastDestinationIndex = -1;
+      let refreshSpinTimer = 0;
+      let pendingGameId = null;
+
+      function randomInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function randomHex(length) {
+        const chars = "0123456789abcdef";
+        let out = "";
+        for (let i = 0; i < length; i++) {
+          out += chars[randomInt(0, 15)];
+        }
+        return out;
+      }
+
+      function formatNumber(value) {
+        return numberFormat.format(value);
+      }
+
+      function gameById(id) {
+        return gameMap.get(id) || games[0];
+      }
+
+      function themeShapes(art, t) {
+        switch (art) {
+          case "city":
+            return `<rect x="26" y="68" width="42" height="90" rx="2" fill="${t.hill2}"/>
+              <rect x="78" y="48" width="52" height="110" rx="2" fill="${t.hill1}"/>
+              <rect x="142" y="84" width="38" height="74" rx="2" fill="${t.hill2}"/>
+              <rect x="192" y="56" width="58" height="102" rx="2" fill="${t.hill1}"/>
+              <rect x="262" y="76" width="46" height="82" rx="2" fill="${t.hill2}"/>
+              <rect x="92" y="64" width="8" height="8" fill="${t.orb}" fill-opacity="0.55"/>
+              <rect x="108" y="64" width="8" height="8" fill="${t.orb}" fill-opacity="0.35"/>
+              <rect x="206" y="72" width="10" height="10" fill="${t.orb}" fill-opacity="0.55"/>
+              <rect y="146" width="360" height="34" fill="${t.water}" fill-opacity="0.65"/>`;
+          case "neon":
+            return `<circle cx="180" cy="86" r="34" fill="${t.orb}" fill-opacity="0.38"/>
+              <path d="M0 120 L360 120 L360 180 L0 180 Z" fill="${t.hill2}"/>
+              <path d="M0 132 L360 132 M0 150 L360 150 M60 120 L10 180 M140 120 L110 180 M220 120 L250 180 M300 120 L350 180" stroke="${t.orb}" stroke-opacity="0.32" stroke-width="1.5"/>`;
+          case "coast":
+            return `<circle cx="275" cy="50" r="22" fill="${t.orb}" fill-opacity="0.45"/>
+              <path d="M0 124 Q90 100 180 124 T360 124 L360 180 L0 180 Z" fill="${t.hill2}"/>
+              <path d="M0 142 Q90 124 180 142 T360 142 L360 180 L0 180 Z" fill="${t.water}" fill-opacity="0.8"/>`;
+          case "farm":
+            return `<circle cx="76" cy="48" r="20" fill="${t.orb}" fill-opacity="0.45"/>
+              <path d="M0 134 Q110 92 220 130 T360 120 L360 180 L0 180 Z" fill="${t.hill2}"/>
+              <path d="M0 150 Q130 118 260 148 T360 142 L360 180 L0 180 Z" fill="${t.hill1}"/>
+              <path d="M238 122 L262 104 L286 122 L286 146 L238 146 Z" fill="${t.water}"/>`;
+          default:
+            return `<circle cx="285" cy="46" r="24" fill="${t.orb}" fill-opacity="0.3"/>
+              <circle cx="285" cy="46" r="13" fill="${t.orb}" fill-opacity="0.65"/>
+              <path d="M0 142 L95 72 L170 112 L255 58 L360 132 L360 180 L0 180 Z" fill="${t.hill2}"/>
+              <path d="M0 156 L78 96 L154 128 L242 84 L360 146 L360 180 L0 180 Z" fill="${t.hill1}"/>
+              <rect y="142" width="360" height="38" fill="${t.water}" fill-opacity="0.7"/>`;
+        }
+      }
+
+      function artMarkup(game, label) {
+        const t = ART_THEMES[game.art] || ART_THEMES.forest;
+        const gradId = `sky-${game.id}`;
+        return `<div class="game-art" role="img" aria-label="${game.category.toLowerCase()} game thumbnail">
+          <svg class="art-scene" viewBox="0 0 360 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="${t.sky1}"/>
+                <stop offset="100%" stop-color="${t.sky2}"/>
+              </linearGradient>
+            </defs>
+            <rect width="360" height="180" fill="url(#${gradId})"/>
+            ${themeShapes(game.art, t)}
+          </svg>
+          <div class="art-scrim"></div>
+          ${label ? `<span class="art-label">${label}</span>` : ""}
+          <span class="art-mini">GAME WORLD</span>
+        </div>`;
+      }
+
+      function generateServers() {
+        servers = Array.from({ length: 8 }, (_, index) => ({
+          id: `${randomHex(4)}-${randomHex(4)}`,
+          players: randomInt(11, SERVER_CAPACITY),
+          seed: randomInt(0, 1000),
+          originalIndex: index
+        })).sort((a, b) => b.players - a.players);
+        renderServers();
+      }
+
+      function renderServers() {
+        const total = servers.reduce((sum, s) => sum + s.players, 0);
+        const avg = Math.round(total / Math.max(servers.length, 1));
+        els.serverAverage.textContent = `Avg. ${avg} players`;
+        els.serverTotal.textContent = `${servers.length} servers`;
+
+        const defaultGameId = gameById("forest-frontier").id;
+        let html = "";
+
+        for (let index = 0; index < servers.length; index++) {
+          const server = servers[index];
+          const full = server.players >= SERVER_CAPACITY;
+          const busy = !full && server.players >= 40;
+          const statusClass = full ? "full" : busy ? "busy" : "good";
+          const statusLabel = full ? "Full" : busy ? "Busy" : "Open";
+          const barColor = full ? "var(--full)" : busy ? "var(--busy)" : "var(--accent-blue)";
+          const pct = (server.players / SERVER_CAPACITY) * 100;
+
+          let avatars = "";
+          for (let i = 0; i < 5; i++) {
+            const pair = AVATAR_PALETTE[(i + server.seed) % AVATAR_PALETTE.length];
+            avatars += `<span class="avatar" style="background:linear-gradient(135deg,${pair[0]},${pair[1]})"></span>`;
+          }
+          const extra = Math.max(0, server.players - 5);
+
+          html += `<article class="server-card" style="--i:${index}">
+            <div class="server-top">
+              <strong>Server #${index + 1}</strong>
+              <span class="server-status-label"><span class="server-status ${statusClass}" aria-hidden="true"></span>${statusLabel}</span>
+            </div>
+            <div class="avatar-row">${avatars}<span class="avatar-extra tabular">+${extra}</span></div>
+            <div class="server-count tabular"><b>${server.players} of ${SERVER_CAPACITY}</b> people max</div>
+            <div class="progress"><span style="width:${pct}%;background:${barColor}"></span></div>
+            <button class="primary-btn server-join join-btn" type="button" data-game-id="${defaultGameId}" ${full ? "disabled" : ""}>${full ? "Server Full" : "Join"}</button>
+            <p class="server-id">Server ID: ${server.id}</p>
+          </article>`;
+        }
+
+        els.serverGrid.innerHTML = html;
+      }
+
+      const LIVE_POOL = [
+        ["Sky Islands", "Adventure", "castle"], ["Pizza Palace", "Roleplay", "city"], ["Neon Dash", "Obby", "neon"],
+        ["Harvest Moon", "Simulator", "farm"], ["Wave Riders", "Racing", "coast"], ["Star Miner", "Simulator", "space"],
+        ["Lost Temple", "Adventure", "castle"], ["Cozy Camp", "Roleplay", "forest"], ["Lava Run", "Obby", "neon"],
+        ["Island Survival", "Survival", "coast"], ["Pet Hotel", "Roleplay", "farm"], ["Galaxy Raid", "Adventure", "space"]
+      ];
+      let liveCount = 0, lastLive = -1, toastTimer = 0;
+
+      function uploadCardHTML(game, index, fresh) {
+        const stats = game.live
+          ? "<span>Just added</span>"
+          : `<span><b>${formatNumber(game.visits)}</b> visits</span><span aria-hidden="true">&middot;</span><span><b>${formatNumber(game.likes)}</b> likes</span><span aria-hidden="true">&middot;</span><span><b>${game.likeRate}%</b></span>`;
+        return `<article class="game-card upload-card${fresh ? " fresh" : ""}" style="--i:${index}">
+          ${artMarkup(game, "NEW")}
+          <div class="game-card-body">
+            <div class="game-card-title"><h3>${game.title}</h3></div>
+            <p class="game-meta-line tabular"><span>${game.category}</span><span aria-hidden="true">&middot;</span><span>${game.players} playing</span></p>
+            <div class="upload-stats tabular">${stats}</div>
+            <button class="primary-btn join-btn" type="button" data-game-id="${game.id}">${PLAY_ICON} Join</button>
+          </div>
+        </article>`;
+      }
+
+      function renderUploads() {
+        const uploads = games.filter((g) => g.isNew).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+        els.uploadRail.innerHTML = uploads.map((g, i) => uploadCardHTML(g, i, false)).join("");
+      }
+
+      function showToast(text) {
+        els.toast.textContent = text;
+        els.toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => els.toast.classList.remove("show"), 3200);
+      }
+
+      function addLiveUpload() {
+        let k = randomInt(0, LIVE_POOL.length - 1);
+        if (k === lastLive) k = (k + 1) % LIVE_POOL.length;
+        lastLive = k;
+        const [title, category, art] = LIVE_POOL[k];
+        const game = {
+          id: `live-${++liveCount}`, title, category, art, visits: 0, likes: 0, likeRate: 0,
+          createdAt: new Date().toISOString(), featured: false, description: "", players: randomInt(1, 9),
+          isNew: true, live: true, robloxId: ROBLOX_GAME_IDS[randomInt(0, ROBLOX_GAME_IDS.length - 1)]
+        };
+        games.unshift(game);
+        gameMap.set(game.id, game);
+        els.uploadRail.insertAdjacentHTML("afterbegin", uploadCardHTML(game, 0, true));
+        while (els.uploadRail.children.length > 14) els.uploadRail.lastElementChild.remove();
+        if (els.uploadRail.scrollLeft < 40) els.uploadRail.scrollTo({ left: 0, behavior: "smooth" });
+        if (!els.homeView.classList.contains("hidden")) showToast(`New upload: ${title}`);
+      }
+
+      function scheduleLiveUpload() {
+        window.setTimeout(() => { addLiveUpload(); scheduleLiveUpload(); }, randomInt(35000, 45000));
+      }
+
+      function chooseExternalDestination() {
+        if (EXTERNAL_IFRAME_URLS.length === 0) {
+          throw new Error("No embedded destinations have been configured.");
+        }
+        let index = randomInt(0, EXTERNAL_IFRAME_URLS.length - 1);
+        if (EXTERNAL_IFRAME_URLS.length > 1 && index === lastDestinationIndex) {
+          index = (index + randomInt(1, EXTERNAL_IFRAME_URLS.length - 1)) % EXTERNAL_IFRAME_URLS.length;
+        }
+        lastDestinationIndex = index;
+        return EXTERNAL_IFRAME_URLS[index];
+      }
+
+      function showActualAddress() {
+        if (currentGame && currentGame.robloxId) {
+          els.displayAddress.textContent = `https://www.roblox.com/games/${currentGame.robloxId}`;
+        }
+      }
+
+      function loadCurrentDestination() {
+        if (!currentExternalUrl) return;
+        showActualAddress();
+        els.destinationFrame.src = currentExternalUrl;
+      }
+
+      function openBrowser(game, destinationUrl) {
+        currentGame = game || games[0];
+        currentGame.robloxId = ROBLOX_GAME_IDS[randomInt(0, ROBLOX_GAME_IDS.length - 1)];
+        currentExternalUrl = destinationUrl || chooseExternalDestination();
+        els.homeView.classList.add("hidden");
+        els.appHeader.classList.add("hidden");
+        els.browserView.classList.remove("hidden");
+        els.viewingGameName.textContent = currentGame.title;
+        showActualAddress();
+        els.browserForward.disabled = true;
+        loadCurrentDestination();
+        window.scrollTo({ top: 0, behavior: "auto" });
+      }
+
+      function returnHome() {
+        els.browserView.classList.add("hidden");
+        els.homeView.classList.remove("hidden");
+        els.appHeader.classList.remove("hidden");
+        els.browserForward.disabled = false;
+        els.destinationFrame.src = "about:blank";
+        window.scrollTo({ top: 0, behavior: "auto" });
+      }
+
+      function openTutorial(gameId) {
+        pendingGameId = gameId;
+        els.tutorialGame.textContent = gameById(gameId).title;
+        els.tutorialModal.classList.add("open");
+        document.body.style.overflow = "hidden";
+        els.tutorialContinue.focus({ preventScroll: true });
+      }
+
+      function closeTutorial() {
+        els.tutorialModal.classList.remove("open");
+        document.body.style.overflow = "";
+      }
+
+      function openHowTo() {
+        els.howToModal.classList.add("open");
+        document.body.style.overflow = "hidden";
+        els.howToContinue.focus({ preventScroll: true });
+      }
+
+      function closeHowTo() {
+        els.howToModal.classList.remove("open");
+        document.body.style.overflow = "";
+      }
+
+      function joinGame(gameId) {
+        const skipTutorial = localStorage.getItem("rbgy_skip_tutorials") === "true";
+        if (skipTutorial) {
+          openBrowser(gameById(gameId), chooseExternalDestination());
+        } else {
+          openTutorial(gameId);
+        }
+      }
+
+      els.tutorialContinue.addEventListener("click", () => {
+        closeTutorial();
+        openHowTo();
+      });
+      
+      els.tutorialClose.addEventListener("click", closeTutorial);
+      els.tutorialModal.addEventListener("click", (e) => { if (e.target === els.tutorialModal) closeTutorial(); });
+
+      els.howToContinue.addEventListener("click", () => {
+        if (els.neverShowAgain.checked) {
+          localStorage.setItem("rbgy_skip_tutorials", "true");
+        }
+        closeHowTo();
+        openBrowser(gameById(pendingGameId), chooseExternalDestination());
+      });
+
+      els.howToClose.addEventListener("click", closeHowTo);
+      els.howToModal.addEventListener("click", (e) => { if (e.target === els.howToModal) closeHowTo(); });
+
+      document.addEventListener("keydown", (e) => { 
+        if (e.key === "Escape") {
+          closeTutorial();
+          closeHowTo();
+        }
+      });
+
+      // Single delegated click handler for all dynamically rendered Join buttons.
+      document.addEventListener("click", (event) => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        const joinButton = target.closest(".join-btn");
+        if (joinButton && !joinButton.disabled) {
+          event.preventDefault();
+          joinGame(joinButton.getAttribute("data-game-id"));
+        }
+      });
+
+      els.refreshServers.addEventListener("click", () => {
+        els.refreshServers.classList.add("spinning");
+        generateServers();
+        clearTimeout(refreshSpinTimer);
+        refreshSpinTimer = window.setTimeout(() => {
+          els.refreshServers.classList.remove("spinning");
+        }, 600);
+      });
+
+      els.uploadsLeft.addEventListener("click", () => {
+        els.uploadRail.scrollBy({ left: -320, behavior: "smooth" });
+      });
+
+      els.uploadsRight.addEventListener("click", () => {
+        els.uploadRail.scrollBy({ left: 320, behavior: "smooth" });
+      });
+
+      els.browserBack.addEventListener("click", returnHome);
+      els.browserClose.addEventListener("click", returnHome);
+      els.browserForward.addEventListener("click", () => {});
+      els.browserRefresh.addEventListener("click", loadCurrentDestination);
+
+      els.menuToggle.addEventListener("click", () => {
+        const expanded = els.mobileNav.classList.toggle("open");
+        els.menuToggle.setAttribute("aria-expanded", String(expanded));
+      });
+
+      els.mobileNav.addEventListener("click", (event) => {
+        if (event.target instanceof Element && event.target.closest("a")) {
+          els.mobileNav.classList.remove("open");
+          els.menuToggle.setAttribute("aria-expanded", "false");
+        }
+      });
+
+      // Initial render.
+      generateServers();
+      renderUploads();
+      scheduleLiveUpload();
+    })();
+  </script>
+</body>
+</html>
